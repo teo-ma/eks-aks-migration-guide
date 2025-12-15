@@ -1,9 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization 
+kind: Kustomization
 secretGenerator:
 - name: mysql-pass
   literals:
   - password=<REPLACE_ME>
 resources:
-  - mysql-deployment.yml
-  - wordpress-deployment.yml
+- mysql-deployment.yml
+- wordpress-deployment.yml
