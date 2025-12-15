@@ -131,11 +131,14 @@ aws iam attach-role-policy --role-name $VELERO_ROLE --policy-arn $POLICY_ARN
 
 ### Installing Velero server in EKS Cluster
 
-Velero supports backing up and restoring Kubernetes volumes attached to pods from the file system of the volumes, called File System Backup (FSB shortly) or Pod Volume Backup. The data movement is fulfilled by using modules from free open-source backup tools [restic](https://github.com/restic/restic) and [kopia](https://github.com/kopia/kopia). Velero allows to take snapshots of persistent volumes as part of backups.
+Velero supports backing up and restoring Kubernetes volumes attached to pods from the file system of the volumes, called File System Backup (FSB shortly) or Pod Volume Backup. The data movement is fulfilled by using modules from free open-source backup tools [restic](https://github.com/restic/restic) and [kopia](https://github.com/kopia/kopia).
+
+> [!IMPORTANT]
+> For cross-cloud migrations (EKS → AKS), prefer **file-system backups via node-agent**. Provider snapshots (EBS snapshots) are cloud-specific and are not directly restorable to Azure Disk.
 
 Velero `Node Agent` is a Kubernetes daemonset that hosts FSB modules, i.e., restic, kopia uploader & repository. Velero allows us to take snapshots of persistent volumes as part of our backups using one of the supported cloud providers’ block storage offerings. In our case it is Amazon EBS Volumes. 
 
-**As in our case we need to backup persitent data attached to EBS volume we will set the `--deployNodeAgent=true` , `--snapshotsEnabled=true` and `--uploaderType="restic"` flags with velero server installation.**
+**For cross-cloud migration, set `deployNodeAgent=true` and keep `snapshotsEnabled=false` so volume data is captured via file-system backup.**
 
 Run the following command to install Velero in EKS cluster:
 
@@ -170,7 +173,7 @@ serviceAccount:
 EOF
 ```
 ```bash
-helm install velero vmware-tanzu/velero -f values.yaml --namespace velero --set snapshotsEnabled=true --set deployNodeAgent=true --set uploaderType="restic"
+helm install velero vmware-tanzu/velero -f values.yaml --namespace velero --set snapshotsEnabled=false --set deployNodeAgent=true
 ```
 With this command, velero gets the parameters from the BackupStorageLocation config to compose the URL to the backup storage.
 

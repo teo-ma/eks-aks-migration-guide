@@ -10,7 +10,30 @@ kubectl config use-context $RECOVERY_CONTEXT
 ```
 To restore the cluster resources, run the command:
 
-```Azcli
+### Recommended restore (cross-cloud: EKS → AKS)
+
+For cross-cloud migrations, it is safer to **exclude PersistentVolumes** from restore and let AKS dynamically provision new Azure Disk PVs. Use the resource modifier ConfigMap in this repo to:
+- rewrite `storageClassName` to `managed-csi`
+- remove PVC `spec.volumeName` so the PVC can bind to a new PV
+
+Apply the modifier ConfigMap first:
+
+```bash
+kubectl apply -f sc-map.yaml
+```
+
+Then run restore:
+
+```bash
+velero restore create aks-wp-mysql-restore \
+  --from-backup eks-wp-mysql-backup \
+  --exclude-resources persistentvolumes \
+  --resource-modifier-configmap sc-map
+```
+
+### Basic restore (if you intentionally want to restore PV objects)
+
+```bash
 velero restore create aks-wp-mysql-restore --from-backup eks-wp-mysql-backup
 ```
 The output should be similar to:
@@ -71,7 +94,7 @@ Preserve Service NodePorts:  auto
 To verify that all the resources are succesfully restored from EKS backup, run the below commands:
 
 ```bash
-kubectl get all,cm,secret,pv,pvc -n wp-mysql
+kubectl get all,cm,secret,pvc -n wp-mysql
 ```
 
 The output will be similar to:
@@ -99,11 +122,7 @@ configmap/kube-root-ca.crt   1      84m
 NAME                           TYPE     DATA   AGE
 secret/mysql-pass-8d668bfdmt   Opaque   1      7m31s
 
-NAME                                                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                      STORAGECLASS   REASON   AGE
-persistentvolume/pvc-6e5f9369-0cb4-4e5a-8b13-4cb32e7410d9   20Gi       RWO            Delete           Bound    wpmsqlnew/wp-pv-claim      gp2
-           7m28s
-persistentvolume/pvc-78815d49-5f89-4260-84cb-3b5d84eaeb47   20Gi       RWO            Delete           Bound    wpmsqlnew/mysql-pv-claim   gp2
-           7m29s
+Tip: if you used the recommended restore (excluding PVs), PVs will be dynamically created by AKS and typically use `managed-csi`.
 
 ```
 #### Test the wordpress application

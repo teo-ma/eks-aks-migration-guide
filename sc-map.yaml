@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sc-map
+  namespace: velero
+data:
+  sc-map.yaml: |
+    version: v1
+    resourceModifierRules:
+    - conditions:
+        resources:
+        - persistentvolumeclaims
+      patches:
+      - operation: replace
+        path: "/spec/storageClassName"
+        value: managed-csi
+      # For cross-cloud restores when PVs are excluded, clear the old binding target.
+      - operation: remove
+        path: "/spec/volumeName"

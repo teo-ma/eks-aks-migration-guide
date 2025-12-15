@@ -1,0 +1,32 @@
+## NOTE
+## - This file is a SAFE TEMPLATE. Do NOT commit real credentials to git.
+## - Provide credentials via an existing Kubernetes Secret (recommended).
+
+configuration:
+  backupStorageLocation:
+  - name: default
+    provider: azure
+    bucket: <BLOB_CONTAINER_NAME>
+    default: true
+    config:
+      resourceGroup: <AZURE_RESOURCE_GROUP>
+      storageAccount: <AZURE_STORAGE_ACCOUNT_NAME>
+      subscriptionId: <AZURE_SUBSCRIPTION_ID>
+      storageAccountKeyEnvVar: AZURE_STORAGE_ACCOUNT_ACCESS_KEY
+  volumeSnapshotLocation:
+  - name: default
+    provider: azure
+    config:
+      resourceGroup: <AZURE_RESOURCE_GROUP>
+      subscriptionId: <AZURE_SUBSCRIPTION_ID>
+credentials:
+  useSecret: true
+  existingSecret: velero-credentials
+initContainers:
+- name: velero-plugin-for-azure
+  image: velero/velero-plugin-for-microsoft-azure:v1.10.1
+  volumeMounts:
+  - mountPath: /target
+    name: plugins
+deployNodeAgent: true
+snapshotsEnabled: false

@@ -3,7 +3,7 @@ kind: Kustomization
 secretGenerator:
 - name: mysql-pass
   literals:
-  - password=redhat
+  - password=<REPLACE_ME>
 resources:
   - mysql-deployment.yml
   - wordpress-deployment.yml

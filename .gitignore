@@ -1,0 +1,9 @@
+# Local notes / diagnostics
+memo.txt
+
+# Velero/Azure credential scratch files (do not commit)
+credentials-velero-aks.txt
+credentials*.txt
+
+# macOS
+.DS_Store

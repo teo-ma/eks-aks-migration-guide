@@ -1,8 +1,14 @@
 ## Map the storage class of your EKS to AKS
 
-As AKS and EKS use different storageClassNames for the persistent volume claims, we need to create a `configMap` that will translate the source storageClassNames to target class name. Since EKS use `gp2` as a default storage class for EBS volumes so we will create the file configMap.yaml with the following content to translate it to `default` class for your AKS cluster.
+As AKS and EKS use different `storageClassName` values for PersistentVolumeClaims, we need to translate the source StorageClass to a valid AKS StorageClass during restore.
 
-```bash
+For AKS, a common default is `managed-csi` (Azure Disk CSI). Since EKS often uses `gp2` (or `gp3`) for EBS, create a mapping so PVCs restored from EKS will request `managed-csi` on AKS.
+
+You can use the ready-to-apply ConfigMap in this repo: [sc-map.yaml](sc-map.yaml)
+
+If you prefer to write your own, create a ConfigMap like this:
+
+```yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -24,7 +30,8 @@ data:
   # add 1+ key-value pairs here, where the key is the old
   # storage class name and the value is the new storage
   # class name.
-  gp2: default
+  gp2: managed-csi
+  gp3: managed-csi
 ```
 Apply the configMap to your AKS cluster with the following command.
 
@@ -32,7 +39,7 @@ Apply the configMap to your AKS cluster with the following command.
 kubectl apply -f configMap.yaml -n velero
 ```
 
-Another way is to have the same StorageClass available in AKS as used by EKS Persistent Volumes. For example, if the Storage Class of the PVs is `gp2`, create the same on AKS using below template:
+Another option is to create a StorageClass on AKS with the same name as the EKS one (for example `gp2`) so restore does not need to rewrite `storageClassName`.
 
 ```bash
 apiVersion: storage.k8s.io/v1

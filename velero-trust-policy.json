@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::379810014718:oidc-provider/oidc.eks.us-east-2.amazonaws.com/id/49EDFB56009DCB7B77CB52E3F966BEF2"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.us-east-2.amazonaws.com/id/49EDFB56009DCB7B77CB52E3F966BEF2:sub": "system:serviceaccount:velero:velero-server",
+          "oidc.eks.us-east-2.amazonaws.com/id/49EDFB56009DCB7B77CB52E3F966BEF2:aud": "sts.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

@@ -17,7 +17,7 @@ $AZURE_SUBSCRIPTION_ID="<Your_Azure_SUBSCRIPTION_ID>"
 Set the Azure subscription"
 
 ```azcli 
-az account set -s $AZURE_BACKUP_SUBSCRIPTION_ID 
+az account set -s $AZURE_SUBSCRIPTION_ID 
 ```
 
 #### Create Azure Storage Account & Blob Container
